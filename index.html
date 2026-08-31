@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mi Gestor de Archivos HTML</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; color: #333; }
+    h1 { color: #0284c7; }
+    .container { display: flex; gap: 20px; flex-wrap: wrap; }
+    .panel { flex: 1; min-width: 300px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    textarea { width: 100%; height: 180px; font-family: monospace; box-sizing: border-box; margin-bottom: 10px; }
+    input[type="text"] { width: 100%; padding: 8px; box-sizing: border-box; margin-bottom: 10px; }
+    button { background: #0284c7; color: white; border: none; padding: 8px 12px; cursor: pointer; border-radius: 4px; }
+    button:hover { background: #0369a1; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; }
+    iframe { width: 100%; height: 300px; border: 1px solid #ccc; background: white; margin-top: 10px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <h1>Gestor de Archivos HTML</h1>
+
+  <div class="container">
+    <div class="panel">
+      <h2>Guardar Nuevo Archivo</h2>
+      <input type="text" id="nombreArchivo" placeholder="Nombre del archivo (ej. mi_pagina.html)">
+      <textarea id="codigoHTML" placeholder="Pega tu código HTML aquí..."></textarea>
+      <button onclick="guardarArchivo()">Guardar en el Documento</button>
+    </div>
+
+    <div class="panel">
+      <h2>Archivos Guardados</h2>
+      <ul id="listaArchivos"></ul>
+    </div>
+  </div>
+
+  <h2>Vista Previa del Archivo</h2>
+  <iframe id="visor"></iframe>
+
+  <script>
+    function cargarLista() {
+      const lista = document.getElementById('listaArchivos');
+      lista.innerHTML = '';
+      const archivos = JSON.parse(localStorage.getItem('mis_archivos_html') || '{}');
+
+      for (let nombre in archivos) {
+        let li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>${nombre}</strong></span>
+          <div>
+            <button onclick="verArchivo('${nombre}')">Ver</button>
+            <button onclick="descargarArchivo('${nombre}')" style="background:#16a34a;">Descargar</button>
+            <button onclick="eliminarArchivo('${nombre}')" style="background:#dc2626;">Eliminar</button>
+          </div>
+        `;
+        lista.appendChild(li);
+      }
+    }
+
+    function guardarArchivo() {
+      const nombre = document.getElementById('nombreArchivo').value.trim();
+      const codigo = document.getElementById('codigoHTML').value;
+
+      if (!nombre) return alert('Ingresa un nombre para el archivo.');
+
+      const archivos = JSON.parse(localStorage.getItem('mis_archivos_html') || '{}');
+      archivos[nombre] = codigo;
+      localStorage.setItem('mis_archivos_html', JSON.stringify(archivos));
+
+      document.getElementById('nombreArchivo').value = '';
+      document.getElementById('codigoHTML').value = '';
+      cargarLista();
+      alert('¡Archivo guardado con éxito!');
+    }
+
+    function verArchivo(nombre) {
+      const archivos = JSON.parse(localStorage.getItem('mis_archivos_html') || '{}');
+      const iframe = document.getElementById('visor');
+      iframe.srcdoc = archivos[nombre];
+    }
+
+    function descargarArchivo(nombre) {
+      const archivos = JSON.parse(localStorage.getItem('mis_archivos_html') || '{}');
+      const blob = new Blob([archivos[nombre]], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nombre;
+      a.click();
+    }
+
+    function eliminarArchivo(nombre) {
+      if (confirm(`¿Deseas eliminar ${nombre}?`)) {
+        const archivos = JSON.parse(localStorage.getItem('mis_archivos_html') || '{}');
+        delete archivos[nombre];
+        localStorage.setItem('mis_archivos_html', JSON.stringify(archivos));
+        cargarLista();
+      }
+    }
+
+    window.onload = cargarLista;
+  </script>
+</body>
+</html>
